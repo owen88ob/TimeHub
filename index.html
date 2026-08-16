@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>TimeHub · 时间工具集</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- ======================= 导航胶囊栏 ======================= -->
+  <nav class="nav-rail" id="navRail" aria-label="功能导航">
+    <div class="nav-slider" id="navSlider" aria-hidden="true"></div>
+    <button class="nav-item active" data-panel="pomodoro" aria-label="番茄钟">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="14" r="8"/><path d="M12 10v4l2.5 2.5"/><path d="M9 3h6"/><path d="M12 3v3"/></svg>
+      <span>番茄钟</span>
+    </button>
+    <button class="nav-item" data-panel="worldclock" aria-label="世界时钟">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18"/><path d="M12 3a14 14 0 0 0 0 18"/></svg>
+      <span>世界时钟</span>
+    </button>
+    <button class="nav-item" data-panel="countdown" aria-label="倒计时">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12"/><path d="M6 21h12"/><path d="M7 3c0 5 5 6 5 9s-5 4-5 9"/><path d="M17 3c0 5-5 6-5 9s5 4 5 9"/></svg>
+      <span>倒计时</span>
+    </button>
+    <button class="nav-item" data-panel="stopwatch" aria-label="秒表">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9.5v3.5"/><path d="M9 2h6"/><path d="M12 2v3"/><path d="M19 7l1.5-1.5"/></svg>
+      <span>秒表</span>
+    </button>
+    <button class="nav-item" data-panel="alarm" aria-label="闹钟">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9.5V13l2.5 2.5"/><path d="M5 4 3 6.5"/><path d="m19 4 2 2.5"/></svg>
+      <span>闹钟</span>
+    </button>
+  </nav>
+
+  <!-- ======================= 主体 ======================= -->
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark"></span>
+        <h1>TimeHub</h1>
+      </div>
+      <button class="theme-toggle" id="themeToggle" aria-label="切换深色/浅色模式">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </header>
+
+    <div class="panels-viewport" id="panelsViewport">
+      <div class="panels-track" id="panelsTrack">
+
+        <!-- ============ 番茄钟 ============ -->
+        <section class="panel" data-panel="pomodoro">
+          <div class="panel-inner">
+            <h2 class="panel-title">番茄钟</h2>
+            <div class="pomo-phase" id="pomoPhase">专注</div>
+            <div class="ring-wrap">
+              <svg class="ring" viewBox="0 0 220 220">
+                <circle class="ring-bg" cx="110" cy="110" r="100"/>
+                <circle class="ring-fg" id="pomoRing" cx="110" cy="110" r="100"/>
+              </svg>
+              <div class="ring-time" id="pomoTime">25:00</div>
+            </div>
+            <div class="pomo-stats">
+              <div><span id="pomoCount">0</span><label>已完成</label></div>
+              <div><span id="pomoRound">1 / 4</span><label>当前轮次</label></div>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary" id="pomoStartBtn">开始</button>
+              <button class="btn" id="pomoResetBtn">重置</button>
+              <button class="btn" id="pomoSkipBtn">跳过</button>
+            </div>
+            <details class="settings">
+              <summary>自定义时长</summary>
+              <div class="settings-grid">
+                <label>专注(分)<input type="number" id="pomoWorkMin" min="1" max="180" value="25"></label>
+                <label>短休息(分)<input type="number" id="pomoShortMin" min="1" max="60" value="5"></label>
+                <label>长休息(分)<input type="number" id="pomoLongMin" min="1" max="90" value="15"></label>
+                <label>长休息周期<input type="number" id="pomoCycle" min="2" max="12" value="4"></label>
+              </div>
+              <div class="sound-row">
+                <label>提示音</label>
+                <select id="pomoSound" class="sound-select"></select>
+                <button class="btn btn-icon" id="pomoPreview" aria-label="试听铃声">
+                  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                </button>
+              </div>
+            </details>
+          </div>
+        </section>
+
+        <!-- ============ 世界时钟 ============ -->
+        <section class="panel" data-panel="worldclock">
+          <div class="panel-inner">
+            <h2 class="panel-title">世界时钟</h2>
+            <div class="local-clock">
+              <div class="local-time" id="localTime">--:--:--</div>
+              <div class="local-date" id="localDate"></div>
+            </div>
+            <div class="wc-add">
+              <select id="wcCitySelect"></select>
+              <button class="btn" id="wcAddBtn">添加城市</button>
+            </div>
+            <div class="wc-list" id="wcList"></div>
+          </div>
+        </section>
+
+        <!-- ============ 倒计时 ============ -->
+        <section class="panel" data-panel="countdown">
+          <div class="panel-inner">
+            <h2 class="panel-title">倒计时</h2>
+            <div class="cd-inputs" id="cdInputs">
+              <div class="cd-field"><input type="number" id="cdH" min="0" max="99" value="0"><label>时</label></div>
+              <span class="cd-colon">:</span>
+              <div class="cd-field"><input type="number" id="cdM" min="0" max="59" value="5"><label>分</label></div>
+              <span class="cd-colon">:</span>
+              <div class="cd-field"><input type="number" id="cdS" min="0" max="59" value="0"><label>秒</label></div>
+            </div>
+            <div class="cd-display" id="cdDisplay" hidden>00:05:00</div>
+            <div class="cd-presets">
+              <button class="chip" data-min="1">1 分</button>
+              <button class="chip" data-min="5">5 分</button>
+              <button class="chip" data-min="10">10 分</button>
+              <button class="chip" data-min="30">30 分</button>
+              <button class="chip" data-min="60">1 时</button>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary" id="cdStartBtn">开始</button>
+              <button class="btn" id="cdResetBtn">重置</button>
+            </div>
+            <div class="sound-row">
+              <label>提示音</label>
+              <select id="cdSound" class="sound-select"></select>
+              <button class="btn btn-icon" id="cdPreview" aria-label="试听铃声">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ 秒表 ============ -->
+        <section class="panel" data-panel="stopwatch">
+          <div class="panel-inner">
+            <h2 class="panel-title">秒表</h2>
+            <div class="sw-display">
+              <span id="swMain">00:00</span><span class="sw-ms" id="swMs">.00</span>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary" id="swStartBtn">开始</button>
+              <button class="btn" id="swLapBtn" disabled>计次</button>
+              <button class="btn" id="swResetBtn">重置</button>
+            </div>
+            <div class="sw-laps" id="swLaps"></div>
+          </div>
+        </section>
+
+        <!-- ============ 闹钟 ============ -->
+        <section class="panel" data-panel="alarm">
+          <div class="panel-inner">
+            <h2 class="panel-title">闹钟</h2>
+            <div class="alarm-form">
+              <input type="time" id="alarmTime" value="07:30">
+              <input type="text" id="alarmLabel" placeholder="备注(可选)" maxlength="20">
+              <select id="alarmSound" class="sound-select"></select>
+              <button class="btn btn-icon" id="alarmPreview" aria-label="试听铃声">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+              </button>
+              <button class="btn btn-primary" id="alarmAddBtn">添加</button>
+            </div>
+            <div class="alarm-list" id="alarmList"></div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- 响铃覆盖层 -->
+  <div class="ring-overlay" id="ringOverlay" hidden>
+    <div class="ring-modal">
+      <div class="ring-bell">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+      </div>
+      <div class="ring-text" id="ringText">时间到</div>
+      <button class="btn btn-primary" id="ringStopBtn">停止响铃</button>
+    </div>
+  </div>
+
+  <script src="js/audio.js"></script>
+  <script src="js/pomodoro.js"></script>
+  <script src="js/worldclock.js"></script>
+  <script src="js/countdown.js"></script>
+  <script src="js/stopwatch.js"></script>
+  <script src="js/alarm.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
